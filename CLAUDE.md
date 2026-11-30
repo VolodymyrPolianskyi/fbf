@@ -32,14 +32,18 @@ Pre-launch. Built so far:
   shows weekly trending films; `/film/[id]` shows a film's details;
 - the **diary** (October 2026): signed-in people log a film from its page with
   the day they watched it, a half-star rating and a rewatch flag; `/diary`
-  lists every viewing by month with a few totals. Diaries are private for now.
+  lists every viewing by month with a few totals;
+- **profiles** (November 2026): `/settings` picks a username and display name
+  and can make the diary public; a public diary is read-only at
+  `/u/[username]`. Diaries stay private until their owner opts in.
 
 ## Stack
 
 - **Next.js 16** (App Router, TypeScript, React 19, server components by default)
 - **Tailwind CSS v4** — configured in `app/globals.css` via `@theme`, no
   `tailwind.config`
-- **Supabase** — Google OAuth and Postgres (`early_access`, `diary_entries`).
+- **Supabase** — Google OAuth and Postgres (`early_access`, `diary_entries`,
+  `profiles`).
   Will also hold lists and reviews later
 - **TMDB API** — film catalogue, called server-side only (`TMDB_API_KEY`)
 - Deploy target: **Vercel**
@@ -56,17 +60,22 @@ app/
   search/               film search + trending (server component, GET form)
   film/[id]/            film detail page + 404, with the diary log panel
   diary/                diary page + server actions (log / remove an entry)
+  settings/             profile settings + server action (save profile)
+  u/[username]/         public, read-only diary page + 404
 components/             site header/logo, film card, film diary panel,
-                        sign-in / sign-out buttons
+                        diary list (shared by /diary and /u), sign-in /
+                        sign-out buttons
 lib/tmdb.ts             TMDB client (server-only, cached 1h)
-lib/diary.ts            diary reads, current user, star formatting
+lib/diary.ts            diary reads (always by user id), current user, stars
+lib/profile.ts          profile reads, username rules
 lib/safe-path.ts        keeps redirect targets on this site
 lib/supabase/
   client.ts             browser client
   server.ts             server-component / route-handler client
   session.ts            session refresh helper
 proxy.ts                runs the refresh on every request
-supabase/schema.sql     early_access + diary_entries tables, RLS, new-user trigger
+supabase/schema.sql     early_access, diary_entries, profiles tables, RLS,
+                        new-user trigger
 SETUP.md                how to create the Supabase + Google OAuth setup
 ```
 
@@ -102,8 +111,8 @@ npm start        # serve the production build
 
 1. ~~Coming-soon page with Google early access~~
 2. ~~Film data source (TMDB API) + search~~
-3. ~~Diary: log a film with a date, rating, rewatch flag~~ ← current
-4. Profiles and public diary pages
+3. ~~Diary: log a film with a date, rating, rewatch flag~~
+4. ~~Profiles and public diary pages~~ ← current
 5. Lists and written reviews
 6. Year-in-review stats
 
