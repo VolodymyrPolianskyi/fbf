@@ -52,7 +52,7 @@ function summarise(entries: DiaryEntry[]) {
 
 export default async function DiaryPage() {
   const user = await getUser();
-  const entries = user ? await getDiary() : null;
+  const entries = user ? await getDiary(user.id) : null;
 
   return (
     <main className="projector grain relative min-h-dvh overflow-hidden">

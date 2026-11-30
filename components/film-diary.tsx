@@ -24,7 +24,7 @@ export async function FilmDiary({
   status?: string;
 }) {
   const user = await getUser();
-  const entries = user ? await getFilmEntries(filmId) : null;
+  const entries = user ? await getFilmEntries(user.id, filmId) : null;
   const notice = status ? STATUS[status] : undefined;
   const here = `/film/${filmId}`;
 

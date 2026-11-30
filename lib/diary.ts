@@ -2,9 +2,9 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 
-// The diary: every film a signed-in person has logged, newest viewing first.
-// Row-level security in supabase/schema.sql keeps each diary private to its
-// owner, so these queries never filter by user themselves.
+// The diary: every film a person has logged, newest viewing first. Row-level
+// security in supabase/schema.sql lets anyone read a public diary, so every
+// query names whose diary it wants.
 
 export type DiaryEntry = {
   id: string;
@@ -37,11 +37,12 @@ export async function getUser() {
   }
 }
 
-async function selectEntries(filmId?: number) {
+async function selectEntries(userId: string, filmId?: number) {
   const supabase = await createClient();
   let query = supabase
     .from("diary_entries")
     .select(COLUMNS)
+    .eq("user_id", userId)
     .order("watched_on", { ascending: false })
     .order("created_at", { ascending: false });
 
@@ -55,12 +56,12 @@ async function selectEntries(filmId?: number) {
   return data as DiaryEntry[];
 }
 
-export function getDiary() {
-  return selectEntries();
+export function getDiary(userId: string) {
+  return selectEntries(userId);
 }
 
-export function getFilmEntries(filmId: number) {
-  return selectEntries(filmId);
+export function getFilmEntries(userId: string, filmId: number) {
+  return selectEntries(userId, filmId);
 }
 
 // Today in Poland, where framebyframe is made, as YYYY-MM-DD. Used as the
