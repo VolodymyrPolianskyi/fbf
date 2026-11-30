@@ -4,6 +4,7 @@ import { DiaryList } from "@/components/diary-list";
 import { SignInButton } from "@/components/sign-in-button";
 import { SiteHeader, TmdbCredit } from "@/components/site-header";
 import { getDiary, getUser } from "@/lib/diary";
+import { getOwnProfile } from "@/lib/profile";
 import { supabaseConfigured } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 export default async function DiaryPage() {
   const user = await getUser();
   const entries = user ? await getDiary(user.id) : null;
+  const profile = user ? await getOwnProfile(user.id) : null;
 
   return (
     <main className="projector grain relative min-h-dvh overflow-hidden">
@@ -29,6 +31,31 @@ export default async function DiaryPage() {
               diary
             </span>
           </h1>
+
+          {user ? (
+            <p className="mt-4 text-sm text-haze">
+              {profile?.diary_public ? (
+                <>
+                  Public at{" "}
+                  <Link
+                    href={`/u/${profile.username}`}
+                    className="text-paper underline-offset-4 hover:underline"
+                  >
+                    /u/{profile.username}
+                  </Link>
+                  .{" "}
+                </>
+              ) : (
+                "Only you can see this diary. "
+              )}
+              <Link
+                href="/settings"
+                className="underline underline-offset-4 hover:text-paper"
+              >
+                {profile?.diary_public ? "Change" : "Share it"}
+              </Link>
+            </p>
+          ) : null}
 
           {!user ? (
             <div className="mt-8 flex max-w-xl flex-col gap-5">

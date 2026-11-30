@@ -27,6 +27,9 @@ export function SiteHeader() {
         <Link href="/diary" className="text-haze transition hover:text-paper">
           Diary
         </Link>
+        <Link href="/settings" className="text-haze transition hover:text-paper">
+          Profile
+        </Link>
       </nav>
     </header>
   );

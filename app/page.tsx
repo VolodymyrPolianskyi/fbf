@@ -26,6 +26,7 @@ const perks = [
 const roadmap = [
   { label: "Film catalogue", status: "Live", href: "/search" },
   { label: "Diary & ratings", status: "Live", href: "/diary" },
+  { label: "Public profiles", status: "Live", href: "/settings" },
   { label: "Lists and reviews", status: "Building" },
   { label: "Year in review stats", status: "Next" },
 ];
